@@ -3,9 +3,13 @@ name: Docker CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+env:
+  IMAGE_NAME: ghcr.io/savitaradso/proyecto-ci-app
 
 jobs:
   build:
@@ -33,8 +37,8 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{"texto":"hola desde CI"}'
           curl -fsS http://localhost:5000/mensajes
-          docker compose exec app python -c "import socket; print(socket.gethostbyname('db'))"
-          docker compose exec db psql -U usuario -d proyecto -c "SELECT COUNT(*) FROM mensajes;"
+          docker compose exec -T app python -c "import socket; print(socket.gethostbyname('db'))"
+          docker compose exec -T db psql -U usuario -d proyecto -P pager=off -c "SELECT COUNT(*) FROM mensajes;"
 
       - name: Verificar sintaxis Python
         run: docker compose run --rm --no-deps --entrypoint python app -m py_compile app.py
@@ -42,3 +46,43 @@ jobs:
       - name: Apagar contenedores y eliminar volúmenes
         if: always()
         run: docker compose down -v
+
+  publish:
+    # Only after the tests pass, and never for pull requests.
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Copiar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calcular etiquetas de la imagen
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,format=short
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Construir y publicar la imagen de la API
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
