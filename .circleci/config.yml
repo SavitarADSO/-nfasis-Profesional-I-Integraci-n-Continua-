@@ -20,15 +20,25 @@ jobs:
           name: Levantar plataforma y probar integración
           command: |
             docker compose up -d app db
+            docker compose ps
+            ready=false
             for i in $(seq 1 30); do
-              curl -sf http://localhost:5000/ && break
+              if curl --connect-timeout 2 --max-time 5 -fsS http://localhost:5000/ >/dev/null; then
+                ready=true
+                break
+              fi
               sleep 2
             done
-            curl -fsS http://localhost:5000/
-            curl -fsS -X POST http://localhost:5000/mensajes \
+            if [ "$ready" != true ]; then
+              docker compose ps
+              docker compose logs app db
+              exit 1
+            fi
+            curl --connect-timeout 2 --max-time 10 -fsS http://localhost:5000/
+            curl --connect-timeout 2 --max-time 10 -fsS -X POST http://localhost:5000/mensajes \
               -H "Content-Type: application/json" \
               -d '{"texto":"hola desde CircleCI"}'
-            curl -fsS http://localhost:5000/mensajes
+            curl --connect-timeout 2 --max-time 10 -fsS http://localhost:5000/mensajes
             docker compose exec app python -c "import socket; print(socket.gethostbyname('db'))"
             docker compose exec db psql -U usuario -d proyecto -c "SELECT COUNT(*) FROM mensajes;"
             docker compose run --rm --no-deps --entrypoint python app -m py_compile app.py
