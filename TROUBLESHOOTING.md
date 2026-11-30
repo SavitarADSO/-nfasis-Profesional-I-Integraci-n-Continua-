@@ -12,6 +12,7 @@ La siguiente tabla contiene incidentes ocurridos durante la construcción real d
 | El diagrama TikZ desbordaba el ancho del texto | Elementos y etiquetas excedían `\textwidth` | Se envolvió el diagrama con `\resizebox{\textwidth}{!}{...}` | Validar warnings de TeX y ajustar figuras antes de cerrar la entrega |
 | Tectonic devolvió código 1 aunque generó el PDF | Warnings de maquetación considerados como fallo por el ejecutable | Compilar con el script y validar el archivo PDF además del código | Verificar texto, páginas y absence de placeholders |
 | GitHub Actions falló al construir con un tag de imagen inexistente | Dockerfile contenía `python:3.12-slim-tag-inexistente` | Se restauró `python:3.12-slim` y se publicó el commit correcto | Mantener imágenes base fijas y probadas; registrar build fallido y corrección |
+| CircleCI falló inmediatamente al preparar el contenedor Flask | `docker compose create` no admite la opción `--no-deps` | Se retiró la opción y se separó la creación del inicio del contenedor | Consultar `docker compose <subcomando> --help` al cambiar de comandos Compose |
 
 ## Evidencia
 Las imágenes reales están en `docs/figuras/` y `docs/figuras/entrega2/`.

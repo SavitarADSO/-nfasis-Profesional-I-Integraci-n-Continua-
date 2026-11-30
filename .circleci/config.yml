@@ -40,7 +40,7 @@ jobs:
       - run:
           name: Levantar API y probar integración
           command: |
-            timeout --kill-after=5s 45s docker compose create --no-deps app || {
+            timeout --kill-after=5s 45s docker compose create app || {
               docker compose ps
               docker compose logs app db
               exit 1
