@@ -37,9 +37,9 @@
 % Pegar aqui el enlace del video (YouTube no listado u OneDrive con acceso docente):
 \newcommand{\enlaceVideo}{[pegar aqu\'i el enlace del video]}
 % Tiempos medidos de Jenkins (se completan con la ejecucion registrada)
-\newcommand{\jenkinsBuild}{JBUILD}
-\newcommand{\jenkinsDuracion}{JDUR}
-\newcommand{\jenkinsCommit}{JCOMMIT}
+\newcommand{\jenkinsBuild}{2}
+\newcommand{\jenkinsDuracion}{26 s}
+\newcommand{\jenkinsCommit}{c956d4c}
 
 \definecolor{negro}{HTML}{000000}
 \definecolor{gris}{HTML}{595959}
@@ -105,14 +105,14 @@
 {\large \fecha\par}
 \vfill
 
-\begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm}X}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4.4cm}X}
 \toprule
 Repositorio & \small\url{\repo} \\
 GitHub Actions & \small\url{\repo/actions} \\
 CircleCI & \small\url{https://app.circleci.com/pipelines/github/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-} \\
 Imagen publicada & \small\url{https://github.com/users/SavitarADSO/packages/container/package/proyecto-ci-app} \\
 Jenkins & \small Servidor local en \texttt{http://localhost:8080} (no expuesto a Internet) \\
-Video de sustentaci\'on & \small \enlaceVideo \\
+Video & \small \enlaceVideo \\
 \bottomrule
 \end{tabularx}
 \end{titlepage}
@@ -196,7 +196,7 @@ Componente & Tipo & Responsabilidad \\
 Jenkins & CI local & \texttt{Jenkinsfile}: Checkout, Build, Test; disparo por Poll SCM. \\
 CircleCI & CI en la nube 1 & \texttt{.circleci/config.yml}: m\'aquina Linux, build y pruebas en cada push. \\
 GitHub Actions & CI en la nube 2 & \texttt{.github/workflows/docker.yml}: build y pruebas en push/PR; publica en GHCR. \\
-GHCR & Registro & Imagen \texttt{ghcr.io/savitaradso/proyecto-ci-app}. \\
+GHCR & Registro & Imagen \texttt{ghcr.io/savitaradso/} \texttt{proyecto-ci-app}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -206,6 +206,11 @@ Las tres herramientas ejecutan la misma verificaci\'on: crear \texttt{.env} desd
 crear un mensaje con \texttt{POST /mensajes}, leerlo con \texttt{GET /mensajes},
 resolver el nombre \texttt{db} desde la API, contar filas con \texttt{psql},
 compilar \texttt{app.py} y apagar todo con \texttt{down -v}.
+
+El mismo commit \texttt{c956d4c} pas\'o en los tres servicios sin intervenci\'on
+manual: Jenkins \#2 (disparado por Poll SCM, 26 s), CircleCI \#8 (39 s) y GitHub
+Actions \#19, que adem\'as public\'o las etiquetas \texttt{sha-c956d4c} y
+\texttt{latest} de la imagen en GHCR.
 
 % ===========================================================================
 \section{Plataforma integrada: contenedores y Jenkins}
@@ -321,9 +326,9 @@ El job \texttt{proyecto-pipeline} lee el pipeline desde SCM (Git, rama
 inici\'o sola por un cambio en SCM (commit \texttt{\jenkinsCommit}) y termin\'o en
 \texttt{SUCCESS} en \jenkinsDuracion, con las tres etapas en verde.
 
-\captura{figuras/entrega3/13-jenkins-disparo-scm.png}{Jenkins: ejecuci\'on iniciada por \emph{SCM change} sin intervenci\'on manual.}
-\captura{figuras/entrega3/14-jenkins-etapas.png}{Jenkins: etapas Checkout, Build y Test en verde.}
-\captura{figuras/entrega3/15-jenkins-consola.png}{Jenkins: consola con las pruebas de integraci\'on y \texttt{Finished: SUCCESS}.}
+\captura{figuras/entrega3/13-jenkins-disparo-scm.jpg}{Jenkins: ejecuci\'on iniciada por \emph{SCM change} sin intervenci\'on manual.}
+\captura{figuras/entrega3/14-jenkins-etapas.jpg}{Jenkins: etapas Checkout, Build y Test en verde.}
+\captura{figuras/entrega3/15-jenkins-consola.jpg}{Jenkins: etapa Test con GET, POST, DNS de \texttt{db} y consulta \texttt{psql} correctas.}
 
 % ===========================================================================
 \section{Primer servicio en la nube: CircleCI}
@@ -428,8 +433,8 @@ en la construcci\'on; al restaurar \texttt{python:3.12-slim}, la \#11 pas\'o.
 La ejecuci\'on \#18 (commit \texttt{28de32c}) complet\'o \texttt{build} en 34 s y
 \texttt{publish} en 29 s, y public\'o \texttt{ghcr.io/savitaradso/proyecto-ci-app}.
 
-\captura{figuras/entrega3/11-github-actions-publish.png}{GitHub Actions \#18: jobs \texttt{build} y \texttt{publish} en verde.}
-\captura{figuras/entrega3/16-ghcr-paquete.png}{Imagen de la API publicada en GitHub Container Registry.}
+\captura{figuras/entrega3/11-github-actions-publish.jpg}{GitHub Actions \#18: jobs \texttt{build} y \texttt{publish} en verde.}
+\captura{figuras/entrega3/16-ghcr-paquete.jpg}{Imagen de la API publicada en GitHub Container Registry.}
 
 % ===========================================================================
 \section{Comparaci\'on de las herramientas}
@@ -510,9 +515,9 @@ v3.1.0 & 2026-11-30 & Publicaci\'on en GHCR; correcciones de Jenkins y CircleCI.
 Estos problemas ocurrieron durante el proyecto. \texttt{TROUBLESHOOTING.md} contiene
 la misma informaci\'on con enlaces a la evidencia.
 
-\begin{small}
+\begin{footnotesize}
 \setlength{\tabcolsep}{3pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.5cm}}
 \caption{Problemas reales, causa, soluci\'on, prevenci\'on y evidencia}\\
 \toprule
 \textbf{Problema} & \textbf{Causa} & \textbf{Soluci\'on} & \textbf{Prevenci\'on} & \textbf{Evidencia} \\
@@ -523,40 +528,40 @@ la misma informaci\'on con enlaces a la evidencia.
 \midrule
 \endhead
 1. CircleCI agot\'o el tiempo (jobs \#5 y \#6, 10 min) &
-\texttt{exec} sin \texttt{-T} asign\'o TTY; \texttt{psql} abri\'o \texttt{less} y esper\'o una tecla &
-\texttt{exec -T} y \texttt{psql -P pager=off} &
-Usar siempre \texttt{-T} en CI y \texttt{no\_output\_timeout} corto &
+\texttt{exec} sin \texttt{-T} asign\'o una terminal; \texttt{psql} abri\'o \texttt{less} y esper\'o una tecla &
+Usar \texttt{exec -T} y desactivar el paginador de \texttt{psql} &
+Usar siempre \texttt{-T} en CI y un l\'imite corto sin salida &
 Capturas de los jobs \#6 y \#7; commit \texttt{6cdf999} \\
 \midrule
 2. Todos los builds de Jenkins fallaban en segundos &
-\texttt{docker.io} de Debian no trae el plugin \texttt{compose} &
-Instalar \texttt{docker-compose-plugin} del repositorio oficial &
-Verificar \texttt{docker compose version} al construir la imagen &
+El paquete \texttt{docker.io} de Debian no trae el plugin de Compose &
+Instalar el plugin de Compose del repositorio oficial de Docker &
+Verificar la versi\'on de Compose al construir la imagen &
 Commit \texttt{5edbe84}; consola de Jenkins \\
 \midrule
 3. GitHub Actions fall\'o en la ejecuci\'on \#10 &
-Imagen base inexistente \texttt{python:3.12-slim-tag-inexistente} &
+Etiqueta de imagen base inexistente en el Dockerfile &
 Restaurar \texttt{python:3.12-slim} (ejecuci\'on \#11) &
 Fijar im\'agenes base existentes y probar cambios en una rama &
 Capturas de GitHub Actions \#10 y \#11 \\
 \midrule
-4. CircleCI rechaz\'o \texttt{docker compose create --no-deps} (job \#4) &
-\texttt{create} no admite esa opci\'on &
+4. CircleCI rechaz\'o una opci\'on de Compose (job \#4) &
+\texttt{create} no admite \texttt{--no-deps} &
 Quitar la opci\'on y separar \texttt{create} de \texttt{start} &
-Consultar \texttt{docker compose <subcomando> --help} &
+Consultar la ayuda de cada subcomando de Compose &
 Pipeline 4 de CircleCI; commit \texttt{5316de7} \\
 \midrule
 5. Se borr\'o la configuraci\'on de Jenkins al probar el pipeline &
-\texttt{down -v} con el proyecto \texttt{proyecto-ci}, igual al nombre por defecto del stack local (nombre de la carpeta) &
-Recrear Jenkins y el job; usar \texttt{proyecto-ci-pipeline} &
-Revisar \texttt{docker compose ls} antes de un \texttt{down -v}; nunca reutilizar el nombre del stack &
+\texttt{down -v} con un nombre de proyecto igual al del stack local (el nombre de la carpeta) &
+Recrear Jenkins y el job; el pipeline usa un proyecto propio &
+Revisar \texttt{docker compose ls} antes de un \texttt{down -v} &
 Commit \texttt{5edbe84}; \texttt{Jenkinsfile} \\
 \midrule
-6. \texttt{docker compose build} fall\'o en Windows con \emph{additional privileges requested} &
-La ruta de trabajo era \texttt{c:\textbackslash} y la del Dockerfile \texttt{C:\textbackslash}; bake neg\'o el permiso &
-Ejecutar desde \texttt{C:\textbackslash proyecto-ci} con may\'uscula &
-Abrir la terminal en la ruta can\'onica &
-Salida de \texttt{docker compose --verbose build} \\
+6. El build de Compose fall\'o en Windows (\emph{additional privileges requested}) &
+La ruta de trabajo usaba \texttt{c:} y la del Dockerfile \texttt{C:}; bake neg\'o el permiso &
+Ejecutar desde la ruta con la unidad en may\'uscula &
+Abrir la terminal en la ruta can\'onica del proyecto &
+Salida de \texttt{compose --verbose} \\
 \midrule
 7. GitHub Actions construy\'o Jenkins sin necesitarlo &
 El workflow levantaba todos los servicios de Compose &
@@ -566,9 +571,9 @@ Commit \texttt{47b2f70} \\
 \midrule
 8. PostgreSQL rechaz\'o la contrase\~na tras cambiar \texttt{.env} &
 El volumen \texttt{db\_data} conserva las credenciales iniciales &
-Recrear con \texttt{docker compose down -v} &
+Recrear el volumen con \texttt{down -v} &
 Documentar que cambiar \texttt{.env} exige recrear el volumen &
-\texttt{figuras/10-logs.png} \\
+Captura de logs de la Entrega 1 \\
 \midrule
 9. \texttt{curl} fallaba en PowerShell &
 \texttt{curl} es un alias de \texttt{Invoke-WebRequest} &
@@ -577,7 +582,7 @@ Mantener los scripts de CI en Bash &
 \texttt{README.md}, secci\'on de pruebas \\
 \bottomrule
 \end{longtable}
-\end{small}
+\end{footnotesize}
 
 % ===========================================================================
 \section{Responsabilidades y opiniones}
