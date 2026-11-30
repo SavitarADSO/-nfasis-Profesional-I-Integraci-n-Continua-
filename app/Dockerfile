@@ -1,5 +1,5 @@
 # Imagen base con VERSIÓN FIJA (requisito del paso 2: no usar "latest").
-FROM python:3.12-slim
+FROM python:3.12-slim-tag-inexistente
 
 # Evita que Python escriba archivos .pyc dentro del contenedor.
 ENV PYTHONDONTWRITEBYTECODE=1
