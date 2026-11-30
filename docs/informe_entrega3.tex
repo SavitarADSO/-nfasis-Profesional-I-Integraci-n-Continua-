@@ -463,6 +463,8 @@ evitar dependencia de un solo proveedor.
 prevenci\'on y evidencia. Los casos principales son:
 \begin{enumerate}
   \item GitHub Actions levantaba Jenkins por error y se corrigi\'o el alcance a app/db.
+  \item Un cambio controlado de la imagen base produjo un fallo verificable en el run 10;
+  al restaurar \texttt{python:3.12-slim} el run siguiente qued\'o verde.
   \item Jenkins carec\'ia de Docker CLI y se instal\'o docker-cli y git expl\'icitamente.
   \item Contrase\~na PostgreSQL desactualizada por \texttt{db\_data}; se recrea con \texttt{-v}.
   \item PowerShell confunde curl con Invoke-WebRequest; se usa \texttt{curl.exe} o Invoke-RestMethod.
