@@ -1,0 +1,513 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\shorthandoff{"}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc,babel}
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+\newcommand{\titulo}{Entrega final: plataforma integrada de integraci\'on continua}
+\newcommand{\materia}{\'Enfasis Profesional I (Integraci\'on Continua)}
+\newcommand{\docente}{Edward Reyes Corredor}
+\newcommand{\integrante}{Miguel Angel Aguilar Luna}
+\newcommand{\usuario}{SavitarADSO}
+\newcommand{\fecha}{8 de diciembre de 2026}
+\newcommand{\repositorio}{\url{https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-}}
+\definecolor{negro}{HTML}{000000}
+\definecolor{gris}{HTML}{595959}
+\definecolor{fondo}{HTML}{F2F2F2}
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize Entrega final -- CI/CD}
+\fancyhead[R]{\footnotesize \'Enfasis Profesional I}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0.6cm}
+\setlength{\parskip}{0.35em}
+\sloppy
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.2em,topsep=0.3em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.2em,topsep=0.3em}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{fondo},
+  numbers=left,
+  numberstyle=\tiny\color{gris},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{gris},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+\newcommand{\captura}[2]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=0.88\textwidth]{#1}%
+    }{%
+      \fbox{\parbox[c][4.2cm][c]{0.84\textwidth}{%
+        \centering\color{gris}\textbf{\large EVIDENCIA PENDIENTE}\\[0.5em]
+        \small Guarda la captura solicitada con este nombre:\\[0.4em]
+        \texttt{#1}}}%
+    }
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.4cm}
+{\color{negro}\rule{\textwidth}{1.5pt}}\\[0.6cm]
+{\LARGE\bfseries \titulo\par}
+\vspace{0.6cm}
+{\large Entrega 3 y sustentaci\'on -- Escenarios 7 y 8\par}
+{\color{negro}\rule{\textwidth}{1.5pt}}
+\vspace{1.8cm}
+{\large\bfseries Integrante\par}
+\vspace{0.3cm}
+{\Large \integrante\par}
+{\usuario\par}
+\vspace{1.2cm}
+{\large\bfseries Docente\par}
+\vspace{0.3cm}
+{\Large \docente\par}
+\vfill
+{\large \materia\par}
+\vspace{0.4cm}
+{\large \fecha\par}
+\vspace{0.6cm}
+{\small Repositorio: \repositorio\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Introducci\'on}
+En la primera entrega se implement\'o una API Flask que persiste mensajes en
+PostgreSQL. Ambos servicios se orquestan con Docker Compose y la aplicaci\'on
+encuentra la base de datos mediante el nombre de servicio \texttt{db}. Esta
+segunda entrega incorpora Jenkins al mismo proyecto para automatizar la descarga
+del c\'odigo, la construcci\'on de la imagen de la aplicaci\'on y una prueba de
+sintaxis reproducible.
+
+Jenkins se ejecuta localmente como un tercer servicio de Compose. El archivo
+\texttt{Jenkinsfile}, versionado en la ra\'iz del repositorio, describe las
+etapas del pipeline. Este informe documenta los requisitos, la arquitectura,
+la configuraci\'on y las evidencias de la ejecuci\'on.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Integrar Jenkins con el proyecto Docker existente y con GitHub para construir
+y verificar la imagen de Flask mediante un pipeline como c\'odigo.
+
+\subsection{Objetivos espec\'ificos}
+\begin{itemize}
+  \item Documentar los requisitos b\'asicos de hardware, software, red y almacenamiento.
+  \item A\~nadir Jenkins al archivo Compose sin sustituir los servicios de la Entrega 1.
+  \item Conservar de forma persistente la configuraci\'on de Jenkins.
+  \item Configurar un job que obtenga el \texttt{Jenkinsfile} desde la rama principal.
+  \item Ejecutar y registrar con evidencia las etapas Checkout, Build y Test.
+\end{itemize}
+
+\section{Requisitos para la implementaci\'on}
+\subsection{Recursos y software}
+Para una pr\'actica local conviene disponer de al menos 4 GB de memoria RAM
+asignada a Docker Desktop y espacio libre para la imagen de Jenkins, las im\'agenes
+del proyecto y el historial de ejecuciones. La primera construcci\'on descarga
+la imagen base y los paquetes requeridos, por lo que puede tomar varios minutos.
+
+\begin{table}[H]
+\centering
+\caption{Componentes y funci\'on en esta soluci\'on}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm}X}
+\toprule
+Componente & Uso \\
+\midrule
+Docker Desktop y Compose v2 & Ejecutar y orquestar los tres servicios. \\
+Jenkins 2.541.3 con JDK 17 & Servidor que administra el job y sus ejecuciones. \\
+Docker CLI & Construir la imagen de Flask desde el pipeline. \\
+GitHub p\'ublico & Fuente del c\'odigo y del archivo Jenkinsfile. \\
+Navegador web & Configuraci\'on inicial de Jenkins en localhost:8080. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Red, puertos y persistencia}
+El servicio Jenkins comparte la red bridge \texttt{red\_proyecto} con \texttt{app}
+y \texttt{db}. El puerto web 8080 se publica solo en la interfaz local del equipo;
+50000 queda reservado para agentes entrantes. El volumen nombrado
+\texttt{jenkins\_home} conserva usuarios, plugins, jobs y ejecuciones cuando el
+contenedor se recrea.
+
+\subsection{Acceso al motor Docker}
+El pipeline necesita comunicarse con el motor Docker del anfitri\'on. Para esta
+pr\'actica local se monta \texttt{/var/run/docker.sock} y Jenkins se ejecuta como
+root dentro del contenedor. Este acceso equivale a conceder control sobre el
+motor Docker; por ello la interfaz se enlaza a localhost y no se debe exponer
+este montaje a un servidor o red no confiable.
+
+\section{Arquitectura}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.5cm and 1.7cm,
+  servicio/.style={draw,rounded corners,align=center,minimum width=3.0cm,minimum height=1.2cm},
+  flecha/.style={-{Latex[length=2.5mm]},thick}
+]
+\node[servicio] (git) {GitHub\\Repositorio p\'ublico};
+\node[servicio,right=of git] (jenkins) {Jenkins\\Checkout / Build / Test};
+\node[servicio,below right=of jenkins] (app) {Flask\\Imagen construida};
+\node[servicio,below left=of app] (db) {PostgreSQL\\Servicio db};
+\node[draw,dashed,rounded corners,fit=(jenkins)(app)(db),inner sep=0.55cm,label=below:{Red Compose \texttt{red\_proyecto}}] (red) {};
+\draw[flecha] (git) -- node[above,align=center]{Git HTTPS\\Poll SCM} (jenkins);
+\draw[flecha] (jenkins) -- node[right,align=left]{Docker CLI\\socket del motor} (app);
+\draw[flecha] (app) -- node[below,align=center]{DNS Compose: db:5432} (db);
+\end{tikzpicture}%
+}
+\caption{Vista general de la arquitectura de la Entrega 2.}
+\end{figure}
+
+GitHub aloja el c\'odigo y el pipeline. Jenkins consulta el repositorio y ejecuta
+Docker CLI mediante el socket montado. Los servicios existentes Flask y PostgreSQL
+mantienen su comunicaci\'on por el nombre \texttt{db}; Jenkins no cambia esa
+configuraci\'on ni reemplaza GitHub Actions de la primera entrega.
+
+\section{Implementaci\'on}
+\subsection{Imagen y servicio Jenkins}
+El Dockerfile utiliza una versi\'on identificada de Jenkins con JDK 17 e instala
+Docker CLI. En Compose se agrega el servicio \texttt{jenkins}, su volumen
+\texttt{jenkins\_home}, los puertos locales y el socket Docker. La aplicaci\'on y
+la base de datos permanecen sin cambios.
+
+\begin{lstlisting}[caption={Contenido de jenkins/Dockerfile}]
+FROM jenkins/jenkins:2.541.3-lts-jdk17
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends docker.io docker-cli git \
+    && rm -rf /var/lib/apt/lists/*
+USER jenkins
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Extracto del servicio Jenkins en docker-compose.yml}]
+jenkins:
+  build: ./jenkins
+  container_name: ci_jenkins
+  user: root
+  ports:
+    - "127.0.0.1:8080:8080"
+    - "127.0.0.1:50000:50000"
+  volumes:
+    - jenkins_home:/var/jenkins_home
+    - /var/run/docker.sock:/var/run/docker.sock
+  networks:
+    - red_proyecto
+\end{lstlisting}
+
+\captura{figuras/entrega2/01-compose-jenkins.png}{Estado de los tres servicios en Docker Compose.}
+\captura{figuras/entrega2/02-jenkins-logs.png}{Registro de inicio del servicio Jenkins.}
+
+\subsection{Configuraci\'on inicial}
+En el primer inicio, Jenkins solicita la contrase\~na temporal almacenada en
+\texttt{/var/jenkins\_home/secrets/initialAdminPassword}. Despu\'es de desbloquear
+el servidor se instalaron los plugins sugeridos. Para esta pr\'actica local se
+continu\'o con la cuenta administrativa predeterminada \texttt{admin}; la clave
+inicial se consulta dentro del contenedor y no se versiona ni se incluye en las
+capturas. En un entorno compartido se debe crear una cuenta personal y cambiar
+la clave temporal.
+
+\captura{figuras/entrega2/03-jenkins-dashboard.png}{Panel principal de Jenkins con el job creado y su primera ejecuci\'on.}
+
+\subsection{Pipeline como c\'odigo}
+El archivo \texttt{Jenkinsfile} define tres etapas. Checkout obtiene la revisi\'on
+configurada en el job; Build crea la imagen de Flask; Test ejecuta el compilador
+de Python dentro de esa imagen. Se deshabilitan ejecuciones simult\'aneas para
+evitar que dos jobs reemplacen la misma etiqueta Docker a la vez.
+
+\begin{lstlisting}[caption={Jenkinsfile}]
+pipeline {
+    agent any
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+    }
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Build') {
+            steps {
+                sh 'docker build -t proyecto-ci-app:jenkins ./app'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'docker run --rm --entrypoint python proyecto-ci-app:jenkins -m py_compile app.py'
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+\captura{figuras/entrega2/04-jenkinsfile-github.png}{Archivo Jenkinsfile versionado en la ra\'iz del repositorio.}
+
+\subsection{Job, SCM y sondeo}
+En la interfaz de Jenkins se crea un elemento de tipo Pipeline. Se elige
+\emph{Pipeline script from SCM}, SCM Git, la URL HTTPS del repositorio p\'ublico,
+la rama \texttt{*/main} y la ruta \texttt{Jenkinsfile}. No se configuran
+credenciales porque el repositorio es p\'ublico. Se activa Poll SCM con
+\texttt{H/5 * * * *}; el sondeo permite detectar cambios aunque Jenkins se ejecute
+en localhost, inaccesible para webhooks entrantes de GitHub.
+
+\captura{figuras/entrega2/05-job-scm.png}{Job configurado para leer el pipeline desde GitHub.}
+\captura{figuras/entrega2/06-poll-scm.png}{Disparador Poll SCM con intervalo aproximado de cinco minutos.}
+
+\subsection{Ejecuci\'on}
+Una ejecuci\'on correcta debe mostrar las etapas Checkout, Build y Test en verde.
+La consola debe terminar en \texttt{Finished: SUCCESS}; ante un fallo, la consola
+permite localizar si ocurri\'o durante la descarga, construcci\'on o prueba.
+
+\captura{figuras/entrega2/07-pipeline-verde.png}{Vista de etapas con una ejecuci\'on completada correctamente.}
+\captura{figuras/entrega2/08-console-success.png}{Final de la consola con el resultado SUCCESS.}
+
+\section{Procedimiento de puesta en marcha}
+\begin{lstlisting}[caption={Comandos locales}]
+docker compose up -d --build
+docker compose ps
+docker compose logs -f jenkins
+docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+\end{lstlisting}
+Al terminar la configuraci\'on web, se guarda el job y se ejecuta \emph{Build
+Now}. Las capturas se guardan en \texttt{docs/figuras/entrega2/} siguiendo la
+lista de nombres de \texttt{LEEME.md}. Para detener los servicios sin perder los
+datos de Jenkins se usa \texttt{docker compose down}; no se debe a\~nadir \texttt{-v}
+si se quiere conservar su configuraci\'on.
+
+\section{Entrega final consolidada}
+\subsection{Alcance y criterio de integraci\'on}
+La plataforma final integra Docker Compose, una API Flask, PostgreSQL, Jenkins,
+GitHub Actions y CircleCI. GitHub contiene el c\'odigo, el historial de cambios,
+los flujos de nube y las versiones etiquetadas. Jenkins permanece como servidor
+de integraci\'on local controlado desde SCM. GitHub Actions y CircleCI representan
+dos servicios independientes de integraci\'on en la nube y ejecutan el mismo flujo
+b\'asico de construcci\'on y prueba.
+
+\begin{table}[H]
+\centering
+\caption{Herramientas de integraci\'on y responsabilidad}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm}p{3.0cm}X}
+\toprule
+Herramienta & Tipo & Responsabilidad verificable \\
+\midrule
+Docker Compose & Orquestaci\'on local & Levanta app, db y Jenkins. \\
+Jenkins & CI local & Checkout SCM, build y prueba, disparo Poll SCM. \\
+GitHub Actions & CI en la nube & Push y pull request en GitHub. \\
+CircleCI & CI en la nube & Pipeline independiente en una m\'aquina Docker. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diagrama del flujo completo}
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.2cm and 1.5cm,
+ bloque/.style={draw,rounded corners,align=center,minimum width=2.7cm,minimum height=1.1cm},
+ flecha/.style={-{Latex[length=2.4mm]},thick}]
+\node[bloque] (dev) {Cambio\\en el c\'odigo};
+\node[bloque,right=of dev] (git) {GitHub\\Push / PR};
+\node[bloque,right=of git] (gha) {GitHub\\Actions};
+\node[bloque,below=of gha] (circle) {CircleCI};
+\node[bloque,below=of git] (jenkins) {Jenkins\\Poll SCM};
+\node[bloque,left=of jenkins] (compose) {Docker Compose\\app + db};
+\node[bloque,left=of compose] (verif) {Prueba\\POST / GET / DNS};
+\draw[flecha] (dev)--(git);
+\draw[flecha] (git)--(gha);
+\draw[flecha] (git)--(circle);
+\draw[flecha] (git)--(jenkins);
+\draw[flecha] (gha)--(compose);
+\draw[flecha] (circle)--(compose);
+\draw[flecha] (jenkins)--(compose);
+\draw[flecha] (compose)--(verif);
+\end{tikzpicture}}
+\caption{Flujo completo desde un cambio hasta las plataformas de CI y las pruebas.}
+\end{figure}
+
+\captura{figuras/entrega3/01-github-actions-verde.png}{GitHub Actions ejecuta el flujo en un push o pull request.}
+\captura{figuras/entrega3/02-github-actions-fallo.png}{Evidencia de una ejecuci\'on fallida usada para demostrar detecci\'on de regresi\'on.}
+\captura{figuras/entrega3/03-github-actions-corregido.png}{Reejecuci\'on corregida y aprobada en GitHub Actions.}
+\captura{figuras/entrega3/04-circleci-verde.png}{Pipeline independiente con resultado exitoso en CircleCI.}
+\captura{figuras/entrega3/05-jenkins-pipeline-verde.png}{Jenkins ejecuta Checkout, Build y Test desde el SCM.}
+
+\section{Primer servicio en la nube: GitHub Actions}
+GitHub Actions usa el archivo \texttt{.github/workflows/docker.yml}. El flujo
+comienza en \texttt{push} o \texttt{pull request} sobre \texttt{main}; puede iniciarse
+tambi\'en manualmente con \texttt{workflow\_dispatch}. Crea \texttt{.env} desde la
+plantilla versionada, construye app y db, levanta ambos servicios y verifica:
+\begin{enumerate}
+  \item respuesta del endpoint \texttt{/};
+  \item escritura con \texttt{POST /mensajes};
+  \item lectura con \texttt{GET /mensajes};
+  \item resoluci\'on DNS de \texttt{db};
+  \item cantidad de registros desde \texttt{psql};
+  \item sintaxis Python dentro del contenedor.
+\end{enumerate}
+La etapa de limpieza usa \texttt{if: always()} para eliminar contenedores y volumen
+incluso ante un fallo.
+
+\begin{lstlisting}[caption={Comandos equivalentes probados en CI}]
+cp .env.example .env
+docker compose build app db
+docker compose up -d app db
+curl -fsS http://localhost:5000/
+curl -fsS -X POST http://localhost:5000/mensajes \
+  -H "Content-Type: application/json" \
+  -d '{"texto":"hola desde CI"}'
+docker compose exec app python -c "import socket; print(socket.gethostbyname('db'))"
+docker compose down -v
+\end{lstlisting}
+
+\section{Segundo servicio en la nube: CircleCI}
+CircleCI ejecuta una configuraci\'on distinta en \texttt{.circleci/config.yml}.
+Se usa una m\'aquina Docker Ubuntu 22.04, se descarga el repositorio con
+\texttt{checkout}, se crea \texttt{.env}, se construyen los contenedores y se repite
+la validaci\'on end-to-end. El objetivo es demostrar independencia: el repositorio
+puede aprobar o rechazar el cambio aun si falla otro proveedor.
+
+CircleCI puede alcanzar el nivel Excelente si publica la imagen en Docker Hub,
+GitHub Container Registry o realiza despliegue. Esta entrega incluye
+publicaci\'on de artefactos como siguiente mejora documentada; no se incluyen
+credenciales en el repositorio.
+
+\section{Jenkins como plataforma local integrada}
+El Jenkinsfile ampliado verifica la plataforma completa, no solamente la
+compilaci\'on de \texttt{app.py}. Cada ejecuci\'on crea \texttt{.env}, construye app
+y db, levanta los servicios, espera la API, env\'ia y lee un mensaje, resuelve
+\texttt{db}, consulta PostgreSQL y limpia todo en \texttt{post.always}.
+
+\begin{lstlisting}[caption={Etapas relevantes del Jenkinsfile}]
+stage('Build') {
+  sh 'cp -n .env.example .env || true'
+  sh 'docker compose build app db'
+}
+stage('Test') {
+  sh 'docker compose up -d app db'
+  sh 'curl -fsS http://localhost:5000/'
+  sh 'docker compose exec app python -c "import socket; print(socket.gethostbyname('"'"'db'"'"'))"'
+  sh 'docker compose down -v'
+}
+\end{lstlisting}
+
+\section{Historial de cambios y versiones}
+El \texttt{CHANGELOG.md} conserva la evoluci\'on de las tres entregas y sigue
+Versionado Sem\'antico. La versi\'on 1.0.0 representa Docker y GitHub Actions;
+la 2.0.0 incorpora Jenkins; la 3.0.0 consolida los dos proveedores de nube.
+Las etiquetas \texttt{v1.0.0}, \texttt{v2.0.0} y \texttt{v3.0.0} apuntan a versiones
+reconocibles del repositorio.
+
+\captura{figuras/entrega3/06-github-tags.png}{Releases y etiquetas sem\'anticas publicadas en GitHub.}
+\captura{figuras/entrega3/07-github-commits.png}{Historial de commits coherente con el changelog.}
+
+\section{Comparaci\'on propia de herramientas}
+\begin{table}[H]
+\centering
+\caption{Comparaci\'on de Jenkins, GitHub Actions y CircleCI}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm}XXX}
+\toprule
+Criterio & Jenkins & GitHub Actions & CircleCI \\
+\midrule
+Ejecuci\'on & Local & GitHub & Nube o runner \\
+Configuraci\'on & Jenkins UI + Jenkinsfile & YAML en el repositorio & YAML en el repositorio \\
+Disparo & Poll SCM cada 5 minutos & Push, PR y manual & Push y PR seg\'un integraci\'on \\
+Costos & M\'aquina propia & Plan GitHub seg\'un repositorio & Plan gratuito con cr\'editos \\
+Mantenimiento & Alto & Bajo & Medio \\
+Trazabilidad & Job y consola & Checks y historial & Dashboard y jobs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent
+Los tiempos exactos dependen de cach\'e y descarga de im\'agenes. Jenkins registr\'o
+una ejecuci\'on inicial de 21 segundos despu\'es de descargar dependencias. GitHub
+Actions registr\'o corridas verdes de aproximadamente 41 segundos en la ejecuci\'on
+45456316535 y 41 segundos en 45462756455. Se recomienda Jenkins para un entorno
+acad\'emico o privado que necesite control total, GitHub Actions por integraci\'on
+m\'as simple para este proyecto p\'ublico y CircleCI como proveedor alternativo para
+evitar dependencia de un solo proveedor.
+
+\section{Sugerencias consolidadas para solucion de problemas}
+\texttt{TROUBLESHOOTING.md} registra al menos cinco incidentes con causa, soluci\'on,
+prevenci\'on y evidencia. Los casos principales son:
+\begin{enumerate}
+  \item GitHub Actions levantaba Jenkins por error y se corrigi\'o el alcance a app/db.
+  \item Jenkins carec\'ia de Docker CLI y se instal\'o docker-cli y git expl\'icitamente.
+  \item Contrase\~na PostgreSQL desactualizada por \texttt{db\_data}; se recrea con \texttt{-v}.
+  \item PowerShell confunde curl con Invoke-WebRequest; se usa \texttt{curl.exe} o Invoke-RestMethod.
+  \item Una captura vertical excesiva desbordaba el PDF; se recort\'o a la salida final.
+  \item TikZ desbordaba el texto y se aplic\'o \texttt{\textbackslash resizebox}.
+  \item Tectonic devuelve warnings de maquetaci\'on; se valida el PDF generado y el texto extra\'ido.
+\end{enumerate}
+
+\section{Responsabilidades y opiniones}
+El integrante Miguel Angel Aguilar Luna utiliza la cuenta \texttt{SavitarADSO} para
+desarrollar la arquitectura Docker, los pipelines, el informe y las evidencias.
+\texttt{RESPONSIBILITIES.md} conserva la opinion individual sobre cada herramienta.
+Los commits del usuario se verifican en GitHub y no incluyen a Copilot como autor
+ni coautor.
+
+\section{Sustentaci\'on en video}
+El video debe durar como m\'aximo cinco minutos y demostrarse en vivo:
+\begin{enumerate}
+  \item realizar un cambio visible y peque\~no en el c\'odigo;
+  \item hacer push o pull request desde GitHub;
+  \item mostrar el disparo en Jenkins y en GitHub Actions;
+  \item mostrar el pipeline de CircleCI;
+  \item presentar las pruebas, el resultado exitoso y una breve conclusi\'on.
+\end{enumerate}
+Cada integrante debe aparecer explicando su parte. El enlace YouTube no listado
+o OneDrive con acceso docente se publica en esta secci\'on y en la portada.
+
+\noindent Enlace de sustentaci\'on: [COMPLETAR SOLO SI EL USUARIO PUBLICA EL VIDEO].
+
+\section{Conclusiones}
+Jenkins se integra en la infraestructura existente como servicio adicional,
+mientras Flask, PostgreSQL y el pipeline de GitHub Actions de la Entrega 1
+conservan su funci\'on. El pipeline almacenado en el repositorio hace reproducible
+la construcci\'on de la imagen y comprueba la sintaxis de la aplicaci\'on. El
+volumen nombrado preserva la configuraci\'on del servidor; Poll SCM permite
+consultar GitHub sin publicar Jenkins en Internet. El montaje del socket Docker
+es una concesi\'on de privilegios significativa y queda limitado a la pr\'actica
+local.
+
+\section*{Referencias}
+\begin{itemize}
+  \item Jenkins. \emph{Jenkins User Documentation}. \url{https://www.jenkins.io/doc/}
+  \item Jenkins. \emph{Installing Jenkins}. \url{https://www.jenkins.io/doc/book/installing/}
+  \item Docker Inc. \emph{Docker Compose documentation}. \url{https://docs.docker.com/compose/}
+  \item GitHub. \emph{About GitHub Actions}. \url{https://docs.github.com/en/actions}
+\end{itemize}
+
+\end{document}

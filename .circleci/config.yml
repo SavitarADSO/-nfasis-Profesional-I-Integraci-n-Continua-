@@ -1,0 +1,43 @@
+version: 2.1
+
+executors:
+  docker-machine:
+    machine:
+      image: ubuntu-2204:current
+
+jobs:
+  integrate:
+    executor: docker-machine
+    steps:
+      - checkout
+      - run:
+          name: Preparar variables de prueba
+          command: cp .env.example .env
+      - run:
+          name: Construir contenedores
+          command: docker compose build app db
+      - run:
+          name: Levantar plataforma y probar integración
+          command: |
+            docker compose up -d app db
+            for i in $(seq 1 30); do
+              curl -sf http://localhost:5000/ && break
+              sleep 2
+            done
+            curl -fsS http://localhost:5000/
+            curl -fsS -X POST http://localhost:5000/mensajes \
+              -H "Content-Type: application/json" \
+              -d '{"texto":"hola desde CircleCI"}'
+            curl -fsS http://localhost:5000/mensajes
+            docker compose exec app python -c "import socket; print(socket.gethostbyname('db'))"
+            docker compose exec db psql -U usuario -d proyecto -c "SELECT COUNT(*) FROM mensajes;"
+            docker compose run --rm --no-deps --entrypoint python app -m py_compile app.py
+      - run:
+          name: Limpiar entorno
+          command: docker compose down -v
+          when: always
+
+workflows:
+  circleci-ci:
+    jobs:
+      - integrate

@@ -213,8 +213,7 @@ El informe y la lista de capturas de la Entrega 2 están en `docs/`.
 ---
 
 ## 9. Informes
-
-Los informes de ambas entregas están en `docs/` como fuentes LaTeX y PDF. Se
+Los informes de las tres entregas están en `docs/` como fuentes LaTeX y PDF. Se
 compilan con [Tectonic](https://tectonic-typesetting.github.io/) o en
 [Overleaf](https://www.overleaf.com/). Por ejemplo:
 
@@ -222,7 +221,24 @@ compilan con [Tectonic](https://tectonic-typesetting.github.io/) o en
 cd docs
 tectonic informe_entrega1.tex
 tectonic informe_entrega2.tex
+tectonic informe_entrega3.tex
 ```
 
 Las capturas se guardan en las carpetas indicadas por cada informe. Si falta alguna,
 el documento muestra un recuadro de "captura pendiente" y compila igualmente.
+
+---
+
+## 10. Entrega final y servicios de nube
+
+- GitHub Actions: `.github/workflows/docker.yml`
+- CircleCI: `.circleci/config.yml`
+- Jenkins: `Jenkinsfile`
+- Cambios y versiones: `CHANGELOG.md`
+- Problemas reales y soluciones: `TROUBLESHOOTING.md`
+- Responsabilidades y opiniones: `RESPONSIBILITIES.md`
+- Documento consolidado: `docs/informe_entrega3.pdf`
+
+Los tres servicios construyen app/db y verifican el endpoint de salud, la escritura
+y lectura de mensajes, la resolución DNS de `db` y la sintaxis de Python. Use
+`docker compose down -v` para limpiar el entorno después de una ejecución.
