@@ -1,19 +1,26 @@
-# Changelog
+# Historial de cambios
 
-Todas las cambios relevantes se documentan en este archivo.
+Todos los cambios relevantes se documentan en este archivo.
 Este proyecto sigue [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+### Corregido
+- CircleCI ya no pasa `--no-deps` a `docker compose create`; el inicio de la API se separa de la creación del contenedor.
+- El informe distingue las ejecuciones CI verificadas de las que siguen pendientes y enlaza evidencias reales.
+- La tabla de troubleshooting agrega referencias comprobables por incidente.
+- El último job CircleCI consultado terminó fallido tras 10 min 42 s; la causa requiere revisar los logs autenticados.
 
 ## [3.0.0] - 2026-11-30
 ### Agregado
-- Integración consolidada de Jenkins, GitHub Actions y CircleCI.
+- Configuración consolidada de Jenkins, GitHub Actions y CircleCI.
 - Prueba completa app-postgres con resolución DNS `db`, POST, GET y consulta psql.
-- Documento final de sustentación y evidencias de los tres servicios.
+- Documento final, historial de problemas y evidencias verificadas disponibles.
 - Limpieza automática de contenedores y volúmenes con `down -v`.
 
 ### Mejorado
 - Jenkins ahora construye y prueba los contenedores, no solo la imagen Flask.
 - GitHub Actions incluye ejecución manual, construcción de app/db y pruebas de integración.
-- CircleCI ejecuta el flujo equivalente en una máquina Docker.
+- Se agrega el flujo equivalente de CircleCI en una máquina Docker; no se verificó un build exitoso en este corte.
 
 ## [2.0.0] - 2026-11-24
 ### Agregado

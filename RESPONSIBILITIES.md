@@ -16,6 +16,6 @@
   el proyecto y administrar el uso de créditos o minutos.
 
 ## Verificabilidad
-Los cambios deben quedar asociados al usuario GitHub `SavitarADSO` en los commits y
-en el historial público de GitHub. El documento no incluye la participación de
-herramientas de IA como autor o colaborador de código.
+Las correcciones recientes de la Entrega 3 aparecen bajo el usuario GitHub
+`SavitarADSO` y no agregan a Copilot como autor ni coautor. El historial de las
+entregas anteriores conserva sus metadatos originales de autoría; no se reescribió.

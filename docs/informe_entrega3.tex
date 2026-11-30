@@ -99,36 +99,41 @@
 {\large \fecha\par}
 \vspace{0.6cm}
 {\small Repositorio: \repositorio\par}
+\vspace{0.25cm}
+{\small CI en la nube:
+\href{https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/actions}{GitHub Actions}
+\quad
+\href{https://app.circleci.com/pipelines/github/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-}{CircleCI}\par}
+{\small Jenkins: \href{http://localhost:8080}{acceso local; no publicado en Internet}\par}
 \end{titlepage}
 
 \tableofcontents
 \newpage
 
 \section{Introducci\'on}
-En la primera entrega se implement\'o una API Flask que persiste mensajes en
-PostgreSQL. Ambos servicios se orquestan con Docker Compose y la aplicaci\'on
-encuentra la base de datos mediante el nombre de servicio \texttt{db}. Esta
-segunda entrega incorpora Jenkins al mismo proyecto para automatizar la descarga
-del c\'odigo, la construcci\'on de la imagen de la aplicaci\'on y una prueba de
-sintaxis reproducible.
-
-Jenkins se ejecuta localmente como un tercer servicio de Compose. El archivo
-\texttt{Jenkinsfile}, versionado en la ra\'iz del repositorio, describe las
-etapas del pipeline. Este informe documenta los requisitos, la arquitectura,
-la configuraci\'on y las evidencias de la ejecuci\'on.
+La primera entrega implement\'o una API Flask que persiste mensajes en PostgreSQL,
+orquestados con Docker Compose y comunicados mediante el nombre de servicio
+\texttt{db}. La segunda entrega incorpor\'o Jenkins y un pipeline como c\'odigo.
+Esta entrega final consolida esa plataforma con GitHub Actions y CircleCI,
+versionado sem\'antico, un historial de problemas y una comparaci\'on de
+herramientas. El informe separa las configuraciones presentes en el repositorio
+de los resultados de ejecuci\'on que se pudieron verificar.
 
 \section{Objetivos}
 \subsection{Objetivo general}
-Integrar Jenkins con el proyecto Docker existente y con GitHub para construir
-y verificar la imagen de Flask mediante un pipeline como c\'odigo.
+Consolidar una plataforma de integraci\'on continua para la API Flask y
+PostgreSQL que combine Docker Compose, Jenkins, GitHub Actions y CircleCI, y
+documentar sus pruebas, historial de cambios, incidencias y valoraci\'on.
 
 \subsection{Objetivos espec\'ificos}
 \begin{itemize}
-  \item Documentar los requisitos b\'asicos de hardware, software, red y almacenamiento.
-  \item A\~nadir Jenkins al archivo Compose sin sustituir los servicios de la Entrega 1.
-  \item Conservar de forma persistente la configuraci\'on de Jenkins.
-  \item Configurar un job que obtenga el \texttt{Jenkinsfile} desde la rama principal.
-  \item Ejecutar y registrar con evidencia las etapas Checkout, Build y Test.
+  \item Mantener Flask y PostgreSQL en contenedores comunicados por el nombre de servicio \texttt{db}.
+  \item Definir en Jenkins un pipeline como c\'odigo que construye y prueba la plataforma.
+  \item Ejecutar el mismo flujo de verificaci\'on en GitHub Actions y un segundo servicio de nube.
+  \item Registrar builds fallidos y corregidos, adem\'as de problemas operativos y sus soluciones.
+  \item Relacionar las tres entregas con etiquetas sem\'anticas y un \texttt{CHANGELOG}.
+  \item Comparar configuraci\'on, tiempos observados, costos y mantenimiento de las herramientas.
+  \item Documentar responsabilidades, opiniones y el guion para la sustentaci\'on.
 \end{itemize}
 
 \section{Requisitos para la implementaci\'on}
@@ -359,8 +364,7 @@ CircleCI & CI en la nube & Pipeline independiente en una m\'aquina Docker. \\
 \captura{figuras/entrega3/01-github-actions-verde.png}{GitHub Actions ejecuta el flujo en un push o pull request.}
 \captura{figuras/entrega3/02-github-actions-fallo.png}{Evidencia de una ejecuci\'on fallida usada para demostrar detecci\'on de regresi\'on.}
 \captura{figuras/entrega3/03-github-actions-corregido.png}{Reejecuci\'on corregida y aprobada en GitHub Actions.}
-\captura{figuras/entrega3/04-circleci-verde.png}{Pipeline independiente con resultado exitoso en CircleCI.}
-\captura{figuras/entrega3/05-jenkins-pipeline-verde.png}{Jenkins ejecuta Checkout, Build y Test desde el SCM.}
+\captura{figuras/entrega3/05-jenkins-pipeline-verde.png}{Ejecuci\'on previa real de Jenkins finalizada en SUCCESS; esta captura no acredita las nuevas pruebas end-to-end del Jenkinsfile.}
 
 \section{Primer servicio en la nube: GitHub Actions}
 GitHub Actions usa el archivo \texttt{.github/workflows/docker.yml}. El flujo
@@ -397,6 +401,17 @@ Se usa una m\'aquina Docker Ubuntu 22.04, se descarga el repositorio con
 la validaci\'on end-to-end. El objetivo es demostrar independencia: el repositorio
 puede aprobar o rechazar el cambio aun si falla otro proveedor.
 
+\noindent\textbf{Estado de verificaci\'on.} El estado p\'ublico de GitHub informa
+que el job CircleCI del commit \texttt{5316de7} termin\'o en fallo tras 10 min 42 s.
+Los primeros intentos se cancelaron al quedar detenidos en el inicio de servicios;
+el cuarto fall\'o por pasar \texttt{--no-deps} a \texttt{docker compose create}.
+Se retir\'o esa opci\'on y se separ\'o la creaci\'on del inicio del contenedor, pero
+el intento posterior tambi\'en fall\'o. El resumen p\'ublico no identifica el comando
+que se bloque\'o y la salida detallada requiere autenticarse en CircleCI; por ello,
+la causa final y una ejecuci\'on exitosa siguen pendientes. El estado puede consultarse en
+\url{https://app.circleci.com/workflow/e15eb37b-05e4-4552-92dd-3457a75ae6e7/job/c86b7c12-74a3-45ad-8433-d4debc28ef31}.
+No se incluye una imagen ilustrativa como si fuera una captura de un build verde.
+
 CircleCI puede alcanzar el nivel Excelente si publica la imagen en Docker Hub,
 GitHub Container Registry o realiza despliegue. Esta entrega incluye
 publicaci\'on de artefactos como siguiente mejora documentada; no se incluyen
@@ -407,6 +422,9 @@ El Jenkinsfile ampliado verifica la plataforma completa, no solamente la
 compilaci\'on de \texttt{app.py}. Cada ejecuci\'on crea \texttt{.env}, construye app
 y db, levanta los servicios, espera la API, env\'ia y lee un mensaje, resuelve
 \texttt{db}, consulta PostgreSQL y limpia todo en \texttt{post.always}.
+La captura de Jenkins incluida en este informe corresponde a la ejecuci\'on previa
+de sintaxis de la Entrega 2; no se presenta como evidencia de una ejecuci\'on del
+Jenkinsfile ampliado.
 
 \begin{lstlisting}[caption={Etapas relevantes del Jenkinsfile}]
 stage('Build') {
@@ -426,17 +444,20 @@ El \texttt{CHANGELOG.md} conserva la evoluci\'on de las tres entregas y sigue
 Versionado Sem\'antico. La versi\'on 1.0.0 representa Docker y GitHub Actions;
 la 2.0.0 incorpora Jenkins; la 3.0.0 consolida los dos proveedores de nube.
 Las etiquetas \texttt{v1.0.0}, \texttt{v2.0.0} y \texttt{v3.0.0} apuntan a versiones
-reconocibles del repositorio.
-
-\captura{figuras/entrega3/06-github-tags.png}{Releases y etiquetas sem\'anticas publicadas en GitHub.}
-\captura{figuras/entrega3/07-github-commits.png}{Historial de commits coherente con el changelog.}
+de cierre de cada entrega. El historial puede consultarse en
+\url{https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/tags}
+y en
+\url{https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/commits/main}.
+\captura{figuras/entrega3/06-github-tags.png}{Captura real de GitHub con las etiquetas sem\'anticas de las tres entregas.}
+\captura{figuras/entrega3/07-github-commits.png}{Historial real de commits; el job CircleCI del commit 5316de7 aparece fallido.}
 
 \section{Comparaci\'on propia de herramientas}
 \begin{table}[H]
 \centering
 \caption{Comparaci\'on de Jenkins, GitHub Actions y CircleCI}
 \small
-\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm}XXX}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm}XXX}
 \toprule
 Criterio & Jenkins & GitHub Actions & CircleCI \\
 \midrule
@@ -450,13 +471,17 @@ Trazabilidad & Job y consola & Checks y historial & Dashboard y jobs \\
 \end{tabularx}
 \end{table}
 \noindent
-Los tiempos exactos dependen de cach\'e y descarga de im\'agenes. Jenkins registr\'o
-una ejecuci\'on inicial de 21 segundos despu\'es de descargar dependencias. GitHub
-Actions registr\'o corridas verdes de aproximadamente 41 segundos en la ejecuci\'on
-45456316535 y 41 segundos en 45462756455. Se recomienda Jenkins para un entorno
-acad\'emico o privado que necesite control total, GitHub Actions por integraci\'on
-m\'as simple para este proyecto p\'ublico y CircleCI como proveedor alternativo para
-evitar dependencia de un solo proveedor.
+Los tiempos dependen de cach\'e, descarga de im\'agenes y alcance de las pruebas, por
+lo que no son una comparaci\'on perfectamente equivalente. La ejecuci\'on inicial
+capturada de Jenkins tard\'o aproximadamente 21 segundos. En GitHub Actions, la
+ejecuci\'on \#15 tard\'o 40 segundos y la \#16 tard\'o 39 segundos, medidas entre
+inicio y finalizaci\'on reportados por GitHub. Para CircleCI no se consigna un
+tiempo exitoso: el job del commit \texttt{5316de7} termin\'o fallido tras 10 min
+42 s, por lo que no es comparable con los builds exitosos.
+Se recomienda GitHub Actions como proveedor principal por su integraci\'on directa
+con el repositorio p\'ublico; Jenkins es adecuado cuando se necesita control local
+y se puede asumir su mantenimiento. CircleCI queda como proveedor alternativo,
+sujeto a completar y documentar una ejecuci\'on satisfactoria.
 
 \section{Sugerencias consolidadas para solucion de problemas}
 \texttt{TROUBLESHOOTING.md} registra al menos cinco incidentes con causa, soluci\'on,
@@ -471,14 +496,17 @@ prevenci\'on y evidencia. Los casos principales son:
   \item Una captura vertical excesiva desbordaba el PDF; se recort\'o a la salida final.
   \item TikZ desbordaba el texto y se aplic\'o \texttt{\textbackslash resizebox}.
   \item Tectonic devuelve warnings de maquetaci\'on; se valida el PDF generado y el texto extra\'ido.
+  \item CircleCI rechaz\'o \texttt{--no-deps} en \texttt{docker compose create}; se quit\'o la opci\'on, pero el siguiente job agot\'o su tiempo l\'imite y requiere inspecci\'on de logs.
+  \item El job CircleCI \#5 termin\'o fallido tras 10 min 42 s; la causa concreta requiere revisar los logs autenticados.
 \end{enumerate}
 
 \section{Responsabilidades y opiniones}
 El integrante Miguel Angel Aguilar Luna utiliza la cuenta \texttt{SavitarADSO} para
 desarrollar la arquitectura Docker, los pipelines, el informe y las evidencias.
 \texttt{RESPONSIBILITIES.md} conserva la opinion individual sobre cada herramienta.
-Los commits del usuario se verifican en GitHub y no incluyen a Copilot como autor
-ni coautor.
+Las correcciones recientes de esta entrega se publicaron como \texttt{SavitarADSO}
+sin a\~nadir a Copilot como autor ni coautor. El historial conserva los metadatos
+de autor\'ia de las entregas anteriores y no se reescribi\'o.
 
 \section{Sustentaci\'on en video}
 El video debe durar como m\'aximo cinco minutos y demostrarse en vivo:
@@ -492,17 +520,19 @@ El video debe durar como m\'aximo cinco minutos y demostrarse en vivo:
 Cada integrante debe aparecer explicando su parte. El enlace YouTube no listado
 o OneDrive con acceso docente se publica en esta secci\'on y en la portada.
 
-\noindent Enlace de sustentaci\'on: [COMPLETAR SOLO SI EL USUARIO PUBLICA EL VIDEO].
+\noindent Enlace de sustentaci\'on: pendiente de grabaci\'on y publicaci\'on por
+parte del integrante.
 
 \section{Conclusiones}
-Jenkins se integra en la infraestructura existente como servicio adicional,
-mientras Flask, PostgreSQL y el pipeline de GitHub Actions de la Entrega 1
-conservan su funci\'on. El pipeline almacenado en el repositorio hace reproducible
-la construcci\'on de la imagen y comprueba la sintaxis de la aplicaci\'on. El
-volumen nombrado preserva la configuraci\'on del servidor; Poll SCM permite
-consultar GitHub sin publicar Jenkins en Internet. El montaje del socket Docker
-es una concesi\'on de privilegios significativa y queda limitado a la pr\'actica
-local.
+La arquitectura Docker y la API Flask/PostgreSQL se conservan; GitHub Actions
+verific\'o el flujo de build y pruebas en su ejecuci\'on \#16. Jenkins y CircleCI
+tienen configuraciones versionadas, pero la evidencia de Jenkins es de la prueba
+de sintaxis anterior y el job \#5 de CircleCI termin\'o fallido; sus pruebas
+end-to-end finales a\'un deben verificarse. Publicar el video de sustentaci\'on
+es tambi\'en un paso pendiente del integrante. El volumen nombrado preserva la
+configuraci\'on del servidor; Poll SCM permite consultar GitHub sin publicar
+Jenkins en Internet. El montaje del socket Docker es una concesi\'on de privilegios
+significativa y queda limitado a la pr\'actica local.
 
 \section*{Referencias}
 \begin{itemize}
