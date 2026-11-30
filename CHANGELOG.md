@@ -3,12 +3,23 @@
 Todos los cambios relevantes se documentan en este archivo.
 Este proyecto sigue [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.0] - 2026-11-30
+### Agregado
+- GitHub Actions publica la imagen de la API en GitHub Container Registry
+  (`ghcr.io/savitaradso/proyecto-ci-app`) después de pasar las pruebas.
+- `docker-compose.ci.yml` para que Jenkins pruebe en un proyecto Compose aislado.
+- Comparación con tiempos medidos y costos reales de Jenkins, CircleCI y GitHub Actions.
+
 ### Corregido
-- CircleCI ya no pasa `--no-deps` a `docker compose create`; el inicio de la API se separa de la creación del contenedor.
-- El informe distingue las ejecuciones CI verificadas de las que siguen pendientes y enlaza evidencias reales.
-- La tabla de troubleshooting agrega referencias comprobables por incidente.
-- El último job CircleCI consultado terminó fallido tras 10 min 42 s; la causa requiere revisar los logs autenticados.
+- CircleCI: `exec -T` y `psql -P pager=off` evitan que el paginador bloquee el job;
+  se agrega `no_output_timeout: 3m`.
+- CircleCI ya no pasa `--no-deps` a `docker compose create`.
+- Jenkins instala Docker Compose v2 desde el repositorio oficial de Docker.
+- Jenkins prueba la API dentro de la red de Compose en lugar de `localhost`.
+
+### Cambiado
+- `pollSCM` se declara en el `Jenkinsfile`.
+- Informe final reescrito con evidencia propia de los tres pipelines en verde.
 
 ## [3.0.0] - 2026-11-30
 ### Agregado
@@ -43,6 +54,7 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/spec/v2.0.0.html)
 - `.env.example` y exclusión de `.env`.
 - Informe PDF de la Entrega 1.
 
+[3.1.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v3.1.0
 [3.0.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v3.0.0
 [2.0.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v2.0.0
 [1.0.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v1.0.0
