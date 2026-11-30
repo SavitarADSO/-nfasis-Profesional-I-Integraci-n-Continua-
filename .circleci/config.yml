@@ -69,8 +69,8 @@ jobs:
               -H "Content-Type: application/json" \
               -d '{"texto":"hola desde CircleCI"}'
             curl --connect-timeout 2 --max-time 10 -fsS http://localhost:5000/mensajes
-            docker compose exec app python -c "import socket; print(socket.gethostbyname('db'))"
-            docker compose exec db psql -U usuario -d proyecto -c "SELECT COUNT(*) FROM mensajes;"
+            docker compose exec -T app python -c "import socket; print(socket.gethostbyname('db'))"
+            docker compose exec -T db psql -U usuario -d proyecto -P pager=off -c "SELECT COUNT(*) FROM mensajes;"
             docker compose run --rm --no-deps --entrypoint python app -m py_compile app.py
       - run:
           name: Limpiar entorno
