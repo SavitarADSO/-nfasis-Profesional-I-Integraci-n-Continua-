@@ -1,0 +1,12 @@
+# Override for Jenkins runs on the same Docker host as the local stack.
+# Use with: docker compose -p proyecto-ci-pipeline -f docker-compose.yml -f docker-compose.ci.yml ...
+# Removes fixed container names and published ports so the pipeline does not
+# collide with the running ci_app / ci_db containers.
+services:
+  app:
+    container_name: !reset null
+    ports: !reset []
+    restart: "no"
+  db:
+    container_name: !reset null
+    restart: "no"
