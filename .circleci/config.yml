@@ -39,6 +39,7 @@ jobs:
             fi
       - run:
           name: Levantar API y probar integración
+          no_output_timeout: 3m
           command: |
             timeout --kill-after=5s 45s docker compose create app || {
               docker compose ps
