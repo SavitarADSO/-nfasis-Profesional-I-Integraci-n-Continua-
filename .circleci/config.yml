@@ -17,9 +17,34 @@ jobs:
           name: Construir contenedores
           command: docker compose build app db
       - run:
-          name: Levantar plataforma y probar integración
+          name: Levantar PostgreSQL y esperar disponibilidad
           command: |
-            docker compose up -d app db
+            timeout 90s docker compose up -d db || {
+              docker compose ps
+              docker compose logs db
+              exit 1
+            }
+            database_ready=false
+            for i in $(seq 1 30); do
+              if docker compose exec -T db pg_isready -U usuario -d proyecto; then
+                database_ready=true
+                break
+              fi
+              sleep 2
+            done
+            if [ "$database_ready" != true ]; then
+              docker compose ps
+              docker compose logs db
+              exit 1
+            fi
+      - run:
+          name: Levantar API y probar integración
+          command: |
+            timeout 90s docker compose up -d --no-deps app || {
+              docker compose ps
+              docker compose logs app db
+              exit 1
+            }
             docker compose ps
             ready=false
             for i in $(seq 1 30); do
