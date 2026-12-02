@@ -3,6 +3,12 @@
 Todos los cambios relevantes se documentan en este archivo.
 Este proyecto sigue [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.2] - 2026-12-02
+### Agregado
+- El endpoint `/` de la API informa su versión (`version`); el cambio a 3.1.2 se usó
+  en la sustentación para disparar Jenkins, CircleCI y GitHub Actions.
+- Enlace del video de sustentación en el informe final.
+
 ## [3.1.0] - 2026-11-30
 ### Agregado
 - GitHub Actions publica la imagen de la API en GitHub Container Registry
@@ -54,6 +60,7 @@ Este proyecto sigue [Versionado Semántico](https://semver.org/spec/v2.0.0.html)
 - `.env.example` y exclusión de `.env`.
 - Informe PDF de la Entrega 1.
 
+[3.1.2]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v3.1.2
 [3.1.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v3.1.0
 [3.0.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v3.0.0
 [2.0.0]: https://github.com/SavitarADSO/-nfasis-Profesional-I-Integraci-n-Continua-/releases/tag/v2.0.0
