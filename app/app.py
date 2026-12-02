@@ -99,7 +99,7 @@ def health():
         servicio="app",
         db_host=DB_HOST,
         db_estado=estado_db,
-        version="3.1.1",
+        version="3.1.2",
     )
 
 
